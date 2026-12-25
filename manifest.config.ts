@@ -10,8 +10,15 @@ export default defineManifest({
   version: pkg.version,
   description: pkg.description,
   minimum_chrome_version: String(MIN_CHROME_VERSION),
+  permissions: ['storage', 'scripting', 'sidePanel'],
   background: {
     service_worker: 'src/background/service-worker.ts',
     type: 'module',
   },
+  content_scripts: [
+    {
+      matches: ['https://*.instructure.com/*'],
+      js: ['src/content/main.ts'],
+    },
+  ],
 });
