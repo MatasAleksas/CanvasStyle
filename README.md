@@ -1,3 +1,23 @@
 # CanvasStyle
 
 A free, lightweight Chrome extension that themes Canvas LMS and adds a todo list with progress rings. No popups, no accounts.
+
+## Development
+
+Requires Node 22.12 or newer and Chrome 158 or newer.
+
+```sh
+npm install
+npm run build
+```
+
+Then load the extension:
+
+1. Open `chrome://extensions` and turn on **Developer mode**.
+2. Click **Load unpacked** and select the `dist` folder.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts Vite with hot reload; load `dist` as above |
+| `npm run typecheck` | Type-checks without emitting files |
+| `npm run build` | Type-checks, then builds to `dist` |
