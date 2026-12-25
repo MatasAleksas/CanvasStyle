@@ -4,7 +4,7 @@ A free, lightweight Chrome extension that themes Canvas LMS and adds a todo list
 
 ## Development
 
-Requires Node 22.12 or newer and Chrome 158 or newer.
+Requires Node 22.13 or newer and Chrome 158 or newer.
 
 ```sh
 npm install
@@ -20,4 +20,7 @@ Then load the extension:
 | --- | --- |
 | `npm run dev` | Starts Vite with hot reload; load `dist` as above |
 | `npm run typecheck` | Type-checks without emitting files |
+| `npm run lint` | Lints with ESLint |
+| `npm test` | Runs the unit tests once |
+| `npm run test:coverage` | Runs the tests and enforces 80% line coverage on each file in `src/core` |
 | `npm run build` | Type-checks, then builds to `dist` |
