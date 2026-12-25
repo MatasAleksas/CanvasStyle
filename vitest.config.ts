@@ -4,8 +4,6 @@ import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
     include: ['src/**/*.test.ts'],
-    // Core logic arrives with later issues; remove this once the first test lands.
-    passWithNoTests: true,
     coverage: {
       provider: 'v8',
       // Core logic must live in src/core/ to be covered by this gate (NFR-MAINT-2).
