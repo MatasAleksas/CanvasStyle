@@ -3,3 +3,4 @@ documents/extra/
 /CLAUDE.md
 node_modules/
 dist/
+coverage/
