@@ -1,0 +1,23 @@
+{
+  "name": "canvasstyle",
+  "version": "0.0.1",
+  "description": "A free, lightweight Chrome extension that themes Canvas LMS and adds a todo list with progress rings.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "typecheck": "tsc --noEmit",
+    "build": "npm run typecheck && vite build"
+  },
+  "devDependencies": {
+    "@crxjs/vite-plugin": "^3.0.0",
+    "@types/chrome": "^0.3.10",
+    "@types/node": "^22.20.8",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6"
+  }
+}
