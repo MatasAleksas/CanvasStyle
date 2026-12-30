@@ -13,7 +13,10 @@ export default defineManifest(({ command }) => ({
   version: pkg.version,
   description: pkg.description,
   minimum_chrome_version: String(MIN_CHROME_VERSION),
-  permissions: ['storage', 'scripting', 'sidePanel'],
+  // `activeTab` reveals a tab's address when the user clicks the icon, so Settings can name the site.
+  permissions: ['storage', 'scripting', 'sidePanel', 'activeTab'],
+  // Never requested as a whole: "Enable on this site" asks for one origin at a time (FR-SET-2).
+  optional_host_permissions: ['https://*/*'],
   // No `default_popup`: with one set, Chrome opens it instead of the side panel.
   action: { default_title: 'CanvasStyle' },
   side_panel: { default_path: 'src/sidepanel/index.html' },
