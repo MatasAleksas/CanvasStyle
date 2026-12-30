@@ -4,7 +4,10 @@ import pkg from './package.json' with { type: 'json' };
 /** Oldest supported Chrome: stable was 160 at scaffold time, minus two versions (NFR-COMP-1). */
 export const MIN_CHROME_VERSION = 158;
 
-export default defineManifest({
+/** UNH's custom Canvas domain, matched only by `npm run dev` so production asks via "Enable on this site". */
+const DEV_MATCHES = ['https://mycourses.unh.edu/*'];
+
+export default defineManifest(({ command }) => ({
   manifest_version: 3,
   name: 'CanvasStyle',
   version: pkg.version,
@@ -17,8 +20,8 @@ export default defineManifest({
   },
   content_scripts: [
     {
-      matches: ['https://*.instructure.com/*'],
+      matches: ['https://*.instructure.com/*', ...(command === 'serve' ? DEV_MATCHES : [])],
       js: ['src/content/main.ts'],
     },
   ],
-});
+}));
