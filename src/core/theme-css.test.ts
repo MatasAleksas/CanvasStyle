@@ -47,6 +47,18 @@ describe('themeCss', () => {
     expect(css).toContain('body { background-color: #0F1115 !important; }');
   });
 
+  it('beats the inline course color on card titles, which can vanish on a dark surface', () => {
+    expect(css).toContain('.ic-DashboardCard__header-title span { color: #E6E8EE !important; }');
+  });
+
+  it('keeps card badge numbers readable on a light primary color', () => {
+    expect(css).toContain('.ic-DashboardCard__action-badge { color: #000000; }');
+  });
+
+  it('keeps a hovered course list row readable, where Canvas hard-codes a light fill', () => {
+    expect(css).toContain('.course-list-table-row:hover { background-color: #181B22; }');
+  });
+
   it('applies on screen only, and only to pages with the Canvas app shell', () => {
     expect(css.trim()).toMatch(/^@media screen \{\s*html:has\(#application\.ic-app\) \{/);
     expect(css.split('{')).toHaveLength(css.split('}').length);
