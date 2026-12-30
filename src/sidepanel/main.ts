@@ -1,11 +1,18 @@
 // Entry point for the side panel page. An extension page, so it needs no Shadow DOM.
 import { TABS, tabForKey, type TabId } from '../core/tabs';
+import { initColorEditor } from './color-editor';
 import { initSiteAccess } from './site-access';
 import { initThemePicker } from './theme-picker';
 
 function elementById(id: string): HTMLElement {
   const element = document.getElementById(id);
   if (!element) throw new Error(`Side panel markup is missing #${id}`);
+  return element;
+}
+
+function controlById<T extends HTMLElement>(id: string, type: new () => T): T {
+  const element = elementById(id);
+  if (!(element instanceof type)) throw new Error(`Side panel #${id} is not a ${type.name}`);
   return element;
 }
 
@@ -41,6 +48,15 @@ for (const { id, tab } of views) {
 initThemePicker({
   options: elementById('theme-options'),
   error: elementById('theme-error'),
+});
+
+initColorEditor({
+  title: elementById('colors-title'),
+  status: elementById('colors-status'),
+  fields: controlById('color-fields', HTMLFieldSetElement),
+  error: elementById('colors-error'),
+  save: controlById('colors-save', HTMLButtonElement),
+  discard: controlById('colors-discard', HTMLButtonElement),
 });
 
 initSiteAccess({

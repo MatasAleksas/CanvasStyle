@@ -1,11 +1,18 @@
 import { CANVAS_DEFAULT_ID, findPreset } from '../core/presets';
 import type { Theme } from '../core/records';
 import { themeCss } from '../core/theme-css';
-import { getSettings, onSettingsChanged, themes } from '../storage/storage';
+import {
+  getSettings,
+  getThemeDraft,
+  onSettingsChanged,
+  onThemeDraftChanged,
+  themes,
+} from '../storage/storage';
 
-/** The theme to inject, or `undefined` to leave Canvas as it is. */
+/** The theme to inject, unsaved edits first, or `undefined` to leave Canvas as it is. */
 async function activeTheme(): Promise<Theme | undefined> {
-  const { activeThemeId } = await getSettings();
+  const [{ activeThemeId }, draft] = await Promise.all([getSettings(), getThemeDraft()]);
+  if (draft) return draft.theme;
   if (activeThemeId === CANVAS_DEFAULT_ID) return undefined;
   // A deleted or unknown theme falls back to plain Canvas.
   return findPreset(activeThemeId)?.theme ?? (await themes.getAll()).get(activeThemeId);
@@ -66,6 +73,16 @@ export function startTheme(): () => void {
     if ('activeThemeId' in changed) void refresh();
   });
   const unsubscribeThemes = themes.onChanged(() => void refresh());
+  const unsubscribeDraft = onThemeDraftChanged((draft) => {
+    if (!draft) {
+      void refresh();
+      return;
+    }
+    // Skips the storage read: during a drag, each edit would make the previous read stale. Counting
+    // up keeps a read that is already in flight from overwriting this edit.
+    latestRefresh += 1;
+    apply(draft.theme);
+  });
   window.addEventListener('pageshow', onPageShow);
   void refresh();
 
@@ -73,6 +90,7 @@ export function startTheme(): () => void {
     stopped = true;
     unsubscribeSettings();
     unsubscribeThemes();
+    unsubscribeDraft();
     window.removeEventListener('pageshow', onPageShow);
     clear();
   };

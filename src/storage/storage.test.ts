@@ -3,9 +3,13 @@ import type { CheckEntry, Theme } from '../core/records';
 import { DEFAULT_SETTINGS } from '../core/settings';
 import {
   checks,
+  clearThemeDraft,
   customItems,
   getSettings,
+  getThemeDraft,
   onSettingsChanged,
+  onThemeDraftChanged,
+  setThemeDraft,
   themes,
   updateSettings,
 } from './storage';
@@ -203,5 +207,33 @@ describe('collections', () => {
   it('passes quota errors to the caller', async () => {
     sync.set.mockRejectedValueOnce(new Error('QUOTA_BYTES_PER_ITEM quota exceeded'));
     await expect(themes.set('a', theme)).rejects.toThrow('QUOTA_BYTES_PER_ITEM');
+  });
+});
+
+describe('theme draft', () => {
+  const draft = { themeId: 'a', theme };
+
+  it('stays on this machine, clear of the sync write limit', async () => {
+    await setThemeDraft(draft);
+    expect(await getThemeDraft()).toEqual(draft);
+    expect([...local.data.keys()]).toEqual(['theme-draft']);
+    expect(sync.data.size).toBe(0);
+  });
+
+  it('is undefined when missing or invalid', async () => {
+    expect(await getThemeDraft()).toBeUndefined();
+    await local.set({ 'theme-draft': { themeId: 'a', theme: 'broken' } });
+    expect(await getThemeDraft()).toBeUndefined();
+  });
+
+  it('reports edits and removal, and nothing else', async () => {
+    const listener = vi.fn();
+    const unsubscribe = onThemeDraftChanged(listener);
+    await setThemeDraft(draft);
+    await checks.set('custom:1', checked);
+    await clearThemeDraft();
+    unsubscribe();
+    await setThemeDraft(draft);
+    expect(listener.mock.calls).toEqual([[draft], [undefined]]);
   });
 });

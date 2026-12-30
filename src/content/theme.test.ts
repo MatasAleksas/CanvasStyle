@@ -2,14 +2,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { findPreset } from '../core/presets';
 import type { Theme } from '../core/records';
 import { DEFAULT_SETTINGS, type Settings } from '../core/settings';
+import type { ThemeDraft } from '../core/theme-draft';
 import type { CollectionChange } from '../storage/storage';
 import { startTheme } from './theme';
 
 const store = vi.hoisted(() => ({
   getSettings: vi.fn(),
   getThemes: vi.fn(),
+  getThemeDraft: vi.fn(),
   settingsListeners: new Set<(changed: Partial<Settings>) => void>(),
   themeListeners: new Set<(change: CollectionChange<Theme>) => void>(),
+  draftListeners: new Set<(draft: ThemeDraft | undefined) => void>(),
 }));
 
 vi.mock('../storage/storage', () => {
@@ -21,7 +24,9 @@ vi.mock('../storage/storage', () => {
     };
   return {
     getSettings: store.getSettings,
+    getThemeDraft: store.getThemeDraft,
     onSettingsChanged: subscribe(store.settingsListeners),
+    onThemeDraftChanged: subscribe(store.draftListeners),
     themes: { getAll: store.getThemes, onChanged: subscribe(store.themeListeners) },
   };
 });
@@ -51,6 +56,11 @@ function select(activeThemeId: string): void {
   for (const listener of store.settingsListeners) listener({ activeThemeId });
 }
 
+function changeDraft(draft: ThemeDraft | undefined): void {
+  store.getThemeDraft.mockResolvedValue(draft);
+  for (const listener of store.draftListeners) listener(draft);
+}
+
 beforeEach(() => {
   page = new EventTarget();
   fakeDocument = { adoptedStyleSheets: [canvasSheet] };
@@ -59,6 +69,7 @@ beforeEach(() => {
   vi.stubGlobal('CSSStyleSheet', FakeSheet);
   vi.spyOn(console, 'warn').mockImplementation(() => {});
   store.getThemes.mockReset().mockResolvedValue(new Map([['mine', custom]]));
+  store.getThemeDraft.mockReset().mockResolvedValue(undefined);
   store.getSettings.mockReset();
   storeTheme('midnight');
 });
@@ -107,6 +118,35 @@ describe('startTheme', () => {
     expect(injected()[0]?.css).toContain('--ic-brand-primary: #5B8DEF;');
   });
 
+  it('previews a draft over the active theme until it is dropped', async () => {
+    stop = startTheme();
+    await settle();
+    changeDraft({ themeId: 'new', theme: custom });
+    expect(injected()).toHaveLength(1);
+    expect(injected()[0]?.css).toContain('--ic-brand-primary: #112233;');
+    changeDraft(undefined);
+    await settle();
+    expect(injected()[0]?.css).toContain('--ic-brand-primary: #5B8DEF;');
+  });
+
+  it('shows a stored draft on load, even over Canvas Default', async () => {
+    storeTheme('canvas-default');
+    store.getThemeDraft.mockResolvedValue({ themeId: 'new', theme: custom });
+    stop = startTheme();
+    await settle();
+    expect(injected()[0]?.css).toContain('--ic-brand-primary: #112233;');
+  });
+
+  it('keeps a new draft when an older read finishes late', async () => {
+    let finishFirst!: (draft: undefined) => void;
+    store.getThemeDraft.mockReturnValueOnce(new Promise((resolve) => (finishFirst = resolve)));
+    stop = startTheme();
+    changeDraft({ themeId: 'new', theme: custom });
+    finishFirst(undefined);
+    await settle();
+    expect(injected()[0]?.css).toContain('--ic-brand-primary: #112233;');
+  });
+
   it('ignores a slow read that a newer one overtook', async () => {
     let finishFirst!: (settings: Settings) => void;
     store.getSettings.mockReturnValueOnce(new Promise((resolve) => (finishFirst = resolve)));
@@ -140,6 +180,6 @@ describe('startTheme', () => {
     stop();
     await settle();
     expect(injected()).toEqual([]);
-    expect(store.settingsListeners.size + store.themeListeners.size).toBe(0);
+    expect(store.settingsListeners.size + store.themeListeners.size + store.draftListeners.size).toBe(0);
   });
 });

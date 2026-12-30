@@ -20,8 +20,16 @@
         <div class="themes" role="radiogroup" aria-labelledby="themes-title" id="theme-options"></div>
         <p class="error" id="theme-error" role="alert"></p>
       </section>
-      <section class="panel" role="tabpanel" id="panel-colors" aria-labelledby="tab-colors" tabindex="0" hidden>
-        <h1 class="title">Colors</h1>
+      <section class="panel" role="tabpanel" id="panel-colors" aria-labelledby="tab-colors" hidden>
+        <!-- Takes focus when saving or discarding disables the button that had it. -->
+        <h1 class="title" id="colors-title" tabindex="-1">Colors</h1>
+        <p class="status" id="colors-status" role="status"></p>
+        <fieldset class="colors" id="color-fields" aria-labelledby="colors-title" disabled></fieldset>
+        <p class="error" id="colors-error" role="alert"></p>
+        <div class="actions">
+          <button class="button button-large button-primary" type="button" id="colors-save" disabled>Save theme</button>
+          <button class="button button-large" type="button" id="colors-discard" disabled>Discard</button>
+        </div>
       </section>
       <section class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
         <h1 class="title">Settings</h1>
