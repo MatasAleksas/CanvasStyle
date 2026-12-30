@@ -27,16 +27,25 @@ const SIDEBAR_CSS = `
 /**
  * Mounts the to-do panel in place of Canvas's sidebar content, and puts it back whenever Canvas
  * re-renders the sidebar. On any failure it removes the panel and leaves Canvas as it was (NFR-REL-1).
+ * Returns a function that removes the panel for good.
  */
-export function mountPanel(): void {
+export function mountPanel(): () => void {
   let host: HTMLElement | undefined;
+  let sheet: CSSStyleSheet | undefined;
   let observer: MutationObserver | undefined;
   let framePending = false;
   let inserts = 0;
+  let unmounted = false;
 
-  function stop(reason: unknown): void {
+  function unmount(): void {
+    unmounted = true;
     observer?.disconnect();
     host?.remove();
+    document.adoptedStyleSheets = document.adoptedStyleSheets.filter((other) => other !== sheet);
+  }
+
+  function stop(reason: unknown): void {
+    unmount();
     console.warn('[CanvasStyle] To-do panel turned off on this page:', reason);
   }
 
@@ -65,6 +74,8 @@ export function mountPanel(): void {
   }
 
   function guardedSync(): void {
+    // A frame queued before unmounting must not put the panel back.
+    if (unmounted) return;
     try {
       sync();
     } catch (error) {
@@ -73,7 +84,7 @@ export function mountPanel(): void {
   }
 
   try {
-    const sheet = new CSSStyleSheet();
+    sheet = new CSSStyleSheet();
     sheet.replaceSync(SIDEBAR_CSS);
     document.adoptedStyleSheets.push(sheet);
 
@@ -89,7 +100,8 @@ export function mountPanel(): void {
     observer.observe(document.body, { childList: true, subtree: true });
   } catch (error) {
     stop(error);
-    return;
+    return unmount;
   }
   guardedSync();
+  return unmount;
 }
