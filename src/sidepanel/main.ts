@@ -1,6 +1,7 @@
 // Entry point for the side panel page. An extension page, so it needs no Shadow DOM.
 import { TABS, tabForKey, type TabId } from '../core/tabs';
 import { initSiteAccess } from './site-access';
+import { initThemePicker } from './theme-picker';
 
 function elementById(id: string): HTMLElement {
   const element = document.getElementById(id);
@@ -36,6 +37,11 @@ for (const { id, tab } of views) {
     elementById(`tab-${next}`).focus();
   });
 }
+
+initThemePicker({
+  options: elementById('theme-options'),
+  error: elementById('theme-error'),
+});
 
 initSiteAccess({
   status: elementById('site-status'),

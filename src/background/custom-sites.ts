@@ -4,9 +4,13 @@ import { customOrigins } from '../core/sites';
 const SCRIPT_ID = 'custom-sites';
 
 /** The manifest's content script. Read at run time because the build renames its file. */
-function builtInScript(): { matches: string[]; js: string[] } {
+function builtInScript(): {
+  matches: string[];
+  js: string[];
+  runAt: chrome.extensionTypes.RunAt | undefined;
+} {
   const script = chrome.runtime.getManifest().content_scripts?.[0];
-  return { matches: script?.matches ?? [], js: script?.js ?? [] };
+  return { matches: script?.matches ?? [], js: script?.js ?? [], runAt: script?.run_at };
 }
 
 async function grantedCustomOrigins(): Promise<string[]> {
@@ -28,6 +32,7 @@ async function replaceRegistration(): Promise<void> {
       // A broad grant from Chrome's own settings would otherwise run the script twice on built-in sites.
       excludeMatches: builtIn.matches,
       js: builtIn.js,
+      runAt: builtIn.runAt,
     },
   ]);
 }

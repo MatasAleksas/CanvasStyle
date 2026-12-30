@@ -14,7 +14,9 @@ beforeEach(() => {
   sendMessage.mockClear();
   vi.stubGlobal('chrome', {
     runtime: {
-      getManifest: () => ({ content_scripts: [{ matches: [BUILT_IN], js: ['content.js'] }] }),
+      getManifest: () => ({
+        content_scripts: [{ matches: [BUILT_IN], js: ['content.js'], run_at: 'document_start' }],
+      }),
     },
     permissions: { getAll: async () => ({ origins: granted }) },
     scripting: {
@@ -43,6 +45,12 @@ describe('syncCustomSites', () => {
     expect(registered).toEqual([
       expect.objectContaining({ matches: [UNH], excludeMatches: [BUILT_IN], js: ['content.js'] }),
     ]);
+  });
+
+  it('runs as early on custom sites as on built-in ones', async () => {
+    granted.push(UNH);
+    await syncCustomSites();
+    expect(registered).toEqual([expect.objectContaining({ runAt: 'document_start' })]);
   });
 
   it('registers nothing when only built-in sites are granted', async () => {

@@ -28,6 +28,8 @@ export default defineManifest(({ command }) => ({
     {
       matches: ['https://*.instructure.com/*', ...(command === 'serve' ? DEV_MATCHES : [])],
       js: ['src/content/main.ts'],
+      // Early enough to theme the page before its first paint (NFR-PERF-1).
+      run_at: 'document_start',
     },
   ],
 }));
