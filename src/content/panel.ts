@@ -4,13 +4,14 @@ import type { PanelPage } from '../core/panel-page';
 export const PANEL_HOST_ID = 'canvasstyle-panel';
 
 // `all: initial` stops inherited Canvas styles (font, color) at the shadow boundary.
-// Colors are the Canvas Default theme's tokens; the theme injector replaces the values later.
+// `--canvasstyle-*` come from the active theme's page stylesheet (`themeCss`). The fallbacks are the
+// Canvas Default theme's tokens, for when no theme is injected.
 const PANEL_CSS = `
   :host {
     all: initial;
     display: block;
-    --surface: #ffffff;
-    --text: #2d3b45;
+    --surface: var(--canvasstyle-surface, #ffffff);
+    --text: var(--canvasstyle-text, #2d3b45);
     --space-md-sm: 16px;
     --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
   }

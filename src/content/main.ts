@@ -3,20 +3,45 @@ import { isCanvasPage } from '../core/canvas-page';
 import { isSitesChangedMessage } from '../core/messages';
 import { isCovered } from '../core/sites';
 import { mountPanel } from './mount';
+import { startTheme } from './theme';
+
+/** Resolves once the HTML is parsed. The script runs at `document_start`, before there is a body. */
+function domReady(): Promise<void> {
+  if (document.readyState !== 'loading') return Promise.resolve();
+  return new Promise((resolve) => {
+    document.addEventListener('DOMContentLoaded', () => resolve(), { once: true });
+  });
+}
 
 /** Starts CanvasStyle on a Canvas page. Returns a function that removes everything it added. */
 function start(): () => void {
-  return mountPanel();
-}
+  let stopped = false;
+  let removePanel: (() => void) | undefined;
 
-// Everything that touches the page goes through start(), so non-Canvas pages stay untouched (FR-SET-3).
-if (isCanvasPage(document)) {
-  const stop = start();
+  // The one thing that cannot wait for the Canvas check, or the page would flash unthemed. Its rules
+  // match nothing outside Canvas's app shell, so non-Canvas pages do not change (FR-SET-3).
+  const removeTheme = startTheme();
 
-  // Chrome leaves a running content script in place when site access is removed, so clean up here (FR-SET-4).
-  chrome.runtime.onMessage.addListener((message: unknown) => {
-    if (isSitesChangedMessage(message) && !isCovered(location.hostname, message.enabledOrigins)) {
-      stop();
-    }
+  function stop(): void {
+    stopped = true;
+    removePanel?.();
+    removeTheme();
+  }
+
+  // Everything else that touches the page goes after the check.
+  void domReady().then(() => {
+    if (stopped) return;
+    if (isCanvasPage(document)) removePanel = mountPanel();
+    else stop();
   });
+  return stop;
 }
+
+const stop = start();
+
+// Chrome leaves a running content script in place when site access is removed, so clean up here (FR-SET-4).
+chrome.runtime.onMessage.addListener((message: unknown) => {
+  if (isSitesChangedMessage(message) && !isCovered(location.hostname, message.enabledOrigins)) {
+    stop();
+  }
+});

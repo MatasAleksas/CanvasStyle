@@ -15,8 +15,10 @@
     </div>
     <main>
       <!-- Panels take focus themselves while they hold no controls, so keyboard users can reach them. -->
-      <section class="panel" role="tabpanel" id="panel-themes" aria-labelledby="tab-themes" tabindex="0">
-        <h1 class="title">Themes</h1>
+      <section class="panel" role="tabpanel" id="panel-themes" aria-labelledby="tab-themes">
+        <h1 class="title" id="themes-title">Themes</h1>
+        <div class="themes" role="radiogroup" aria-labelledby="themes-title" id="theme-options"></div>
+        <p class="error" id="theme-error" role="alert"></p>
       </section>
       <section class="panel" role="tabpanel" id="panel-colors" aria-labelledby="tab-colors" tabindex="0" hidden>
         <h1 class="title">Colors</h1>
