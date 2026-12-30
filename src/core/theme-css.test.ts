@@ -59,6 +59,83 @@ describe('themeCss', () => {
     expect(css).toContain('.course-list-table-row:hover { background-color: #181B22; }');
   });
 
+  it('makes links that Canvas gives a fixed color use the accent', () => {
+    for (const selector of ['#breadcrumbs a', '[class$="-view-link"]']) {
+      expect(css).toContain(`\n    ${selector} { color: #38BDF8; }`);
+    }
+  });
+
+  it('keeps the active course menu item readable', () => {
+    expect(css).toContain('#section-tabs a.active { color: #E6E8EE; }');
+  });
+
+  it('keeps the skip link readable on the accent color, which Canvas fills it with', () => {
+    const solarized = themeCss(findPreset('solarized-light')?.theme as Theme);
+    expect(css).toContain('#skip_navigation_link { color: #000000; }');
+    expect(solarized).toContain('#skip_navigation_link { color: #ffffff; }');
+  });
+
+  it('keeps nav badges readable on any primary color', () => {
+    const forest = themeCss(findPreset('forest')?.theme as Theme);
+    expect(css).toContain('a:not(.active) > .nav-badge { color: #000000; }');
+    expect(forest).toContain('a:not(.active) > .nav-badge { color: #ffffff; }');
+  });
+
+  it('keeps text dark on fills that stay light in every theme', () => {
+    const forest = themeCss(findPreset('forest')?.theme as Theme);
+    for (const selector of ['.comment_count', 'a.active > .nav-badge']) {
+      expect(css).toContain(`\n    ${selector} { color: #000000; }`);
+      expect(forest).toContain(`\n    ${selector} { color: #000000; }`);
+    }
+  });
+
+  it('never darkens links, which would drop them below 4.5:1 on dark surfaces', () => {
+    expect(css).toContain('--ic-link-color-darkened-10: #38BDF8;');
+  });
+
+  it('themes the tabs, placeholders, and stroked icons of the Edit Event dialog', () => {
+    expect(css).toContain('.ui-dialog .ui-tabs-panel { background-color: #181B22; }');
+    expect(css).toContain('.ui-dialog .ui-tabs-nav li.ui-state-active a { color: #E6E8EE; }');
+    expect(css).toContain('input::placeholder { color: #9AA1AE; }');
+    expect(css).toContain('[class$="-textInput__afterElement"] .lucide { stroke: #E6E8EE; }');
+  });
+
+  it('inverts dark icon images only when the surface is dark', () => {
+    const forest = themeCss(findPreset('forest')?.theme as Theme);
+    expect(css).toContain('.ui-dialog-titlebar-close .ui-icon { filter: invert(1); }');
+    expect(forest).not.toContain('filter:');
+  });
+
+  it('leaves icon buttons alone while Canvas gives them a light fill', () => {
+    expect(css).toContain(
+      '[class$="-closeButton"] [class$="-baseButton__iconOnly"] [class$="-svgIcon"]:not([class$="-baseButton"]:is(:hover, [aria-expanded="true"]) *) { color: #E6E8EE; }',
+    );
+  });
+
+  it('themes InstUI panels by class suffix, because the hash in the class name varies', () => {
+    expect(css).toContain('[class$="-textInput__facade"] { background-color: #181B22; }');
+    expect(css).toContain('[class$="-tray"] { background-color: #181B22; }');
+    expect(css).not.toMatch(/css-[a-z0-9]+-/);
+  });
+
+  it('leaves links, button labels, and menu items out of the InstUI text color', () => {
+    expect(css).toContain(
+      '[class$="-text"]:not(a *, [class$="-view-link"] *, [class$="-baseButton__content"] *, [class$="-menuItem"] *, [class$="-optionItem"] *) { color: #E6E8EE; }',
+    );
+    expect(css).toContain(
+      'a [class$="-text"]:not([class$="-baseButton__content"] *) { color: #38BDF8; }',
+    );
+  });
+
+  it('forces the surface color only where Canvas needs it', () => {
+    for (const selector of THEME_SELECTORS.surfaceForced) {
+      expect(css).toContain(`${selector} { background-color: #181B22 !important; }`);
+    }
+    for (const selector of THEME_SELECTORS.surface) {
+      expect(css).not.toContain(`\n    ${selector} { background-color: #181B22 !important; }`);
+    }
+  });
+
   it('applies on screen only, and only to pages with the Canvas app shell', () => {
     expect(css.trim()).toMatch(/^@media screen \{\s*html:has\(#application\.ic-app\) \{/);
     expect(css.split('{')).toHaveLength(css.split('}').length);
