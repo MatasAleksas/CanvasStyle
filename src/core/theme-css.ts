@@ -2,6 +2,7 @@ import {
   BRAND_SHADES,
   BRAND_VARIABLES,
   CANVAS_SELECTORS,
+  DARK_ICON_IMAGES,
   THEME_SELECTORS,
   type ThemeColor,
 } from './canvas-selectors';
@@ -15,11 +16,15 @@ const PROPERTIES: Record<
   pageBackground: ['background-color', 'background', '!important'],
   background: ['background-color', 'background'],
   surface: ['background-color', 'surface'],
+  surfaceForced: ['background-color', 'surface', '!important'],
   text: ['color', 'text'],
+  iconStroke: ['stroke', 'text'],
+  accent: ['color', 'accent'],
   cardTitle: ['color', 'text', '!important'],
   textMuted: ['color', 'textMuted'],
   border: ['border-color', 'border'],
   onPrimary: ['color', 'onPrimary'],
+  onLightFill: ['color', 'onLightFill'],
   onAccent: ['color', 'onAccent'],
 };
 
@@ -35,6 +40,7 @@ export function themeCss({ colors, mode }: Theme): string {
     onPrimary: readableOn(colors.primary),
     onSecondary: readableOn(colors.secondary),
     onAccent: readableOn(colors.accent),
+    onLightFill: '#000000',
   };
 
   const declarations = [
@@ -54,6 +60,10 @@ export function themeCss({ colors, mode }: Theme): string {
     const value = priority ? `${palette[color]} ${priority}` : palette[color];
     return THEME_SELECTORS[role].map((selector) => `${selector} { ${property}: ${value}; }`);
   });
+
+  if (readableOn(colors.surface) === '#ffffff') {
+    rules.push(...DARK_ICON_IMAGES.map((selector) => `${selector} { filter: invert(1); }`));
+  }
 
   return `@media screen {
   html:has(${CANVAS_SELECTORS.app}) {
