@@ -1,6 +1,7 @@
 export const THEME_SCHEMA = 'canvasstyle/theme@1';
 
-const COLOR_TOKENS = [
+/** Every color of a theme, in display order. */
+export const COLOR_TOKENS = [
   'primary',
   'secondary',
   'accent',
@@ -60,7 +61,7 @@ function isFilledText(value: unknown): value is string {
   return typeof value === 'string' && value.trim() !== '';
 }
 
-function isHexColor(value: unknown): value is string {
+export function isHexColor(value: unknown): value is string {
   return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
 }
 

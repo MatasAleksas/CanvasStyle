@@ -3,6 +3,7 @@
 // rewriting one shared object would lose changes, and `sync` allows only 8 KB per key.
 import { isCheckEntry, isCustomItem, isTheme } from '../core/records';
 import { DEFAULT_SETTINGS, parseSetting, type Settings } from '../core/settings';
+import { isThemeDraft, type ThemeDraft } from '../core/theme-draft';
 
 type AreaName = 'sync' | 'local';
 type Unsubscribe = () => void;
@@ -112,6 +113,36 @@ function collection<T>(
 
 /** Saved themes by theme id, synced across the user's Chrome profiles (FR-SET-7). */
 export const themes = collection('sync', 'theme:', isTheme);
+
+/** In `local`: dragging a color picker would exceed the write limit of `sync`. */
+const THEME_DRAFT_KEY = 'theme-draft';
+
+const parseThemeDraft = (value: unknown): ThemeDraft | undefined =>
+  isThemeDraft(value) ? value : undefined;
+
+/** The unsaved color edits, or `undefined` if there are none. */
+export async function getThemeDraft(): Promise<ThemeDraft | undefined> {
+  const stored = await chrome.storage.local.get<Record<string, unknown>>([THEME_DRAFT_KEY]);
+  return parseThemeDraft(stored[THEME_DRAFT_KEY]);
+}
+
+export async function setThemeDraft(draft: ThemeDraft): Promise<void> {
+  await chrome.storage.local.set({ [THEME_DRAFT_KEY]: draft });
+}
+
+export async function clearThemeDraft(): Promise<void> {
+  await chrome.storage.local.remove(THEME_DRAFT_KEY);
+}
+
+/** Reports every edit of the draft, and `undefined` once it is saved or dropped. */
+export function onThemeDraftChanged(
+  listener: (draft: ThemeDraft | undefined) => void,
+): Unsubscribe {
+  return onAreaChanged('local', (changes) => {
+    const change = changes[THEME_DRAFT_KEY];
+    if (change) listener(parseThemeDraft(change.newValue));
+  });
+}
 
 /** The user's checks by `TodoItem.key`, on this machine only. */
 export const checks = collection('local', 'check:', isCheckEntry);
