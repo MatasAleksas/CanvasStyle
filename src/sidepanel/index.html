@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>CanvasStyle</title>
+    <link rel="stylesheet" href="./sidepanel.css" />
+    <script type="module" src="./main.ts"></script>
+  </head>
+  <body>
+    <div class="tabs" role="tablist" aria-label="CanvasStyle">
+      <button class="tab" type="button" role="tab" id="tab-themes" aria-controls="panel-themes" aria-selected="true">Themes</button>
+      <button class="tab" type="button" role="tab" id="tab-colors" aria-controls="panel-colors" aria-selected="false" tabindex="-1">Colors</button>
+      <button class="tab" type="button" role="tab" id="tab-settings" aria-controls="panel-settings" aria-selected="false" tabindex="-1">Settings</button>
+    </div>
+    <main>
+      <!-- Panels take focus themselves while they hold no controls, so keyboard users can reach them. -->
+      <section class="panel" role="tabpanel" id="panel-themes" aria-labelledby="tab-themes" tabindex="0">
+        <h1 class="title">Themes</h1>
+      </section>
+      <section class="panel" role="tabpanel" id="panel-colors" aria-labelledby="tab-colors" tabindex="0" hidden>
+        <h1 class="title">Colors</h1>
+      </section>
+      <section class="panel" role="tabpanel" id="panel-settings" aria-labelledby="tab-settings" tabindex="0" hidden>
+        <h1 class="title">Settings</h1>
+      </section>
+    </main>
+  </body>
+</html>
