@@ -90,6 +90,7 @@ export const THEME_SELECTORS = {
     '.item-group-container',
     '.ig-list .ig-row',
     '.header-bar',
+    '.course-list-table-row:hover',
     '.dropdown-menu',
     '.ui-menu',
     '.ui-dialog',
@@ -114,6 +115,8 @@ export const THEME_SELECTORS = {
     'textarea',
     'select',
   ],
+  /** Canvas sets the course color inline on the span; the title itself colors the ellipsis. */
+  cardTitle: ['.ic-DashboardCard__header-title', '.ic-DashboardCard__header-title span'],
   textMuted: [
     '#DashboardOptionsMenu_Container svg',
     '.ig-list .ig-row',
@@ -141,6 +144,8 @@ export const THEME_SELECTORS = {
     '.ReactModal__Header',
     '.ReactModal__Footer',
   ],
+  /** Unread counts on course cards, which Canvas always makes white on the primary color. */
+  onPrimary: ['.ic-DashboardCard__action-badge'],
   /** Tooltips of the collapsed global nav, which Canvas fills with the active icon color. */
   onAccent: ['body:not(.primary-nav-expanded) .ic-app-header__menu-list-link .menu-item__text'],
 } as const satisfies Record<string, readonly string[]>;

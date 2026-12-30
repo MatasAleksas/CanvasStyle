@@ -16,8 +16,10 @@ const PROPERTIES: Record<
   background: ['background-color', 'background'],
   surface: ['background-color', 'surface'],
   text: ['color', 'text'],
+  cardTitle: ['color', 'text', '!important'],
   textMuted: ['color', 'textMuted'],
   border: ['border-color', 'border'],
+  onPrimary: ['color', 'onPrimary'],
   onAccent: ['color', 'onAccent'],
 };
 
