@@ -14,6 +14,9 @@ export default defineManifest(({ command }) => ({
   description: pkg.description,
   minimum_chrome_version: String(MIN_CHROME_VERSION),
   permissions: ['storage', 'scripting', 'sidePanel'],
+  // No `default_popup`: with one set, Chrome opens it instead of the side panel.
+  action: { default_title: 'CanvasStyle' },
+  side_panel: { default_path: 'src/sidepanel/index.html' },
   background: {
     service_worker: 'src/background/service-worker.ts',
     type: 'module',

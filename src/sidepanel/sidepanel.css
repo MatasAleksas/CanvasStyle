@@ -1,0 +1,59 @@
+/* Colors are the Canvas Default theme's tokens; the active theme replaces the values later. */
+:root {
+  --primary: #0374b5;
+  --accent: #0374b5;
+  --surface: #ffffff;
+  --text: #2d3b45;
+  --textMuted: #5c6770;
+  --border: #c7cdd1;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md-sm: 16px;
+  --font-sans: "Helvetica Neue", Helvetica, Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--text);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.tabs {
+  display: flex;
+  padding: var(--space-xs) var(--space-md-sm) 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.tab {
+  padding: var(--space-xs) var(--space-sm);
+  border: 0;
+  border-bottom: 3px solid transparent;
+  background: none;
+  color: var(--textMuted);
+  font: 700 14px/20px var(--font-sans);
+  cursor: pointer;
+}
+
+.tab[aria-selected="true"] {
+  border-bottom-color: var(--primary);
+  color: var(--text);
+}
+
+.panel {
+  padding: var(--space-md-sm);
+}
+
+/* The panel fills the window's width, so an outer outline would be cut off. */
+.panel:focus-visible {
+  outline-offset: -2px;
+}
+
+.title {
+  margin: 0;
+  font: 700 16px/24px var(--font-sans);
+}
