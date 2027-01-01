@@ -2,6 +2,8 @@
 
 A free, lightweight Chrome extension that themes Canvas LMS and adds a todo list with progress rings. No popups, no accounts.
 
+CanvasStyle collects no data and makes no network requests of its own. See [PRIVACY.md](PRIVACY.md) for the privacy policy.
+
 ## Development
 
 Requires Node 22.13 or newer and Chrome 158 or newer.
